@@ -87,6 +87,11 @@ object HttpUtil {
         return CertUtil
             .getInstance(context)
             .withTLSConfig(OkHttpClient.Builder(), baseUrl)
+            .apply {
+                if (io.heckel.ntfy.sso.Session.enabled) {
+                    io.heckel.ntfy.sso.Session.configure(this, context.applicationContext)
+                }
+            }
     }
 
     private suspend fun defaultClientBuilder(context: Context, baseUrl: String): OkHttpClient.Builder {

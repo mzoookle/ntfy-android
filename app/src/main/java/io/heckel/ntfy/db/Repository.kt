@@ -83,12 +83,14 @@ class Repository(private val sharedPrefs: SharedPreferences, database: Database)
     @Suppress("RedundantSuspendModifier")
     @WorkerThread
     suspend fun addSubscription(subscription: Subscription) {
+        if (!io.heckel.ntfy.sso.Session.accepts(subscription.baseUrl)) return
         subscriptionDao.add(subscription)
     }
 
     @Suppress("RedundantSuspendModifier")
     @WorkerThread
     suspend fun updateSubscription(subscription: Subscription) {
+        if (!io.heckel.ntfy.sso.Session.accepts(subscription.baseUrl)) return
         subscriptionDao.update(subscription)
     }
 
@@ -466,6 +468,7 @@ class Repository(private val sharedPrefs: SharedPreferences, database: Database)
     }
 
     fun getDefaultBaseUrl(): String? {
+        if (io.heckel.ntfy.sso.Session.enabled) return io.heckel.ntfy.sso.Session.origin
         return sharedPrefs.getString(SHARED_PREFS_DEFAULT_BASE_URL, null) ?:
             sharedPrefs.getString(SHARED_PREFS_UNIFIED_PUSH_BASE_URL, null) // Fall back to UP URL, removed when default is set!
     }

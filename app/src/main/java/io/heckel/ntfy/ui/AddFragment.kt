@@ -175,6 +175,10 @@ class AddFragment : DialogFragment(), TrustedCertificateFragment.TrustedCertific
         subscribeInstantDeliveryCheckbox.setOnCheckedChangeListener { _, _ ->
             validateInputSubscribeView()
         }
+        if (io.heckel.ntfy.sso.Session.enabled) {
+            subscribeUseAnotherServerCheckbox.isChecked = false
+            subscribeUseAnotherServerCheckbox.visibility = View.GONE
+        }
         subscribeUseAnotherServerCheckbox.setOnCheckedChangeListener { _, _ ->
             validateInputSubscribeView()
         }
@@ -244,9 +248,9 @@ class AddFragment : DialogFragment(), TrustedCertificateFragment.TrustedCertific
                     Log.d(TAG, "Access granted to topic ${topicUrl(baseUrl, topic)}")
                     dismissDialog()
                 } else {
-                    if (user != null) {
+                    if (user != null || io.heckel.ntfy.sso.Session.enabled) {
                         Log.w(TAG, "Access not allowed to topic ${topicUrl(baseUrl, topic)}, but user already exists")
-                        showErrorAndReenableSubscribeView(getString(R.string.add_dialog_login_error_not_authorized, user.username))
+                        showErrorAndReenableSubscribeView(getString(R.string.add_dialog_login_error_not_authorized, user?.username ?: "SSO"))
                     } else {
                         Log.w(TAG, "Access not allowed to topic ${topicUrl(baseUrl, topic)}, showing login dialog")
                         val activity = activity ?: return@launch // We may have pressed "Cancel"
@@ -448,6 +452,7 @@ class AddFragment : DialogFragment(), TrustedCertificateFragment.TrustedCertific
     }
 
     private fun getBaseUrl(): String {
+        if (io.heckel.ntfy.sso.Session.enabled) return io.heckel.ntfy.sso.Session.origin
         return if (subscribeUseAnotherServerCheckbox.isChecked) {
             subscribeBaseUrlText.text.toString()
         } else {

@@ -508,6 +508,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             val appBaseUrl = getString(R.string.app_base_url)
             val defaultBaseUrlPrefId = context?.getString(R.string.settings_general_default_base_url_key) ?: return
             val defaultBaseUrl: Preference? = findPreference(defaultBaseUrlPrefId)
+            if (io.heckel.ntfy.sso.Session.enabled) defaultBaseUrl?.isVisible = false
             defaultBaseUrl?.preferenceDataStore = object : PreferenceDataStore() { } // Dummy store to protect from accidentally overwriting
             defaultBaseUrl?.onPreferenceClickListener = OnPreferenceClickListener {
                 activity?.let { activity ->
@@ -951,6 +952,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         }
 
         private fun addUserPreferences(usersByBaseUrl: Map<String, List<UserWithMetadata>>) {
+            if (io.heckel.ntfy.sso.Session.enabled) return
             val baseUrlsInUse = ArrayList(usersByBaseUrl.keys)
             usersByBaseUrl.forEach { entry ->
                 val baseUrl = entry.key
