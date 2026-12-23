@@ -141,6 +141,7 @@ class MainActivity : AppCompatActivity(), AddFragment.SubscribeListener, Notific
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (io.heckel.ntfy.sso.Session.requireLogin(this)) return
         setContentView(R.layout.activity_main)
 
         Log.init(this) // Init logs in all entry points
@@ -417,6 +418,12 @@ class MainActivity : AppCompatActivity(), AddFragment.SubscribeListener, Notific
 
     override fun onResume() {
         super.onResume()
+        if (isFinishing) return
+        if (io.heckel.ntfy.sso.Session.enabled) {
+            lifecycleScope.launch {
+                io.heckel.ntfy.sso.Session.refresh(this@MainActivity)
+            }
+        }
         showHideNotificationMenuItems()
         showHideConnectionErrorMenuItem(repository.getConnectionDetails())
         showHideNoNetworkBanner()
@@ -545,6 +552,12 @@ class MainActivity : AppCompatActivity(), AddFragment.SubscribeListener, Notific
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_main_action_bar, menu)
         this.menu = menu
+        if (io.heckel.ntfy.sso.Session.enabled) {
+            menu.add("Account and sign out").setOnMenuItemClickListener {
+                io.heckel.ntfy.sso.Session.confirmReset(this)
+                true
+            }
+        }
         
         // Tint menu icons based on theme
         val toolbarTextColor = Colors.toolbarTextColor(this, repository.getDynamicColorsEnabled(), isDarkThemeOn(this))

@@ -26,6 +26,9 @@ class Application : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        if (io.heckel.ntfy.sso.Session.enabled) {
+            registerActivityLifecycleCallbacks(io.heckel.ntfy.sso.LoginGate())
+        }
         if (repository.getDynamicColorsEnabled()) {
             DynamicColors.applyToActivitiesIfAvailable(this)
         }

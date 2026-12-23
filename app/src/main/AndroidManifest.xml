@@ -25,7 +25,7 @@
     <!-- Application -->
     <application
             android:name=".app.Application"
-            android:allowBackup="true"
+            android:allowBackup="${ntfyBackup}"
             android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher"
@@ -34,6 +34,9 @@
             android:networkSecurityConfig="@xml/network_security_config"
             android:localeConfig="@xml/locales_config"
             android:usesCleartextTraffic="true">
+
+        <activity android:name=".sso.LoginActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <!-- Main activity -->
         <activity

@@ -16,12 +16,22 @@ if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.withInputStream { stream -> keystoreProperties.load(stream) }
 }
 
+// An empty origin retains the upstream client. Only the self-hosted F-Droid build uses SSO.
+def ssoOrigin = (findProperty("NTFY_SERVER_URL") ?: "").toString().trim().replaceAll('/+$', '')
+if (ssoOrigin && !(ssoOrigin ==~ /https:\/\/[a-zA-Z0-9.-]+(:[0-9]{1,5})?/)) {
+    throw new GradleException("NTFY_SERVER_URL must be an HTTPS origin without a path")
+}
+def autoTopics = (findProperty("NTFY_AUTO_SUBSCRIBE") ?: "true").toString().toBoolean()
+
 android {
     namespace "io.heckel.ntfy"
     compileSdkVersion 37
 
     defaultConfig {
         applicationId "io.heckel.ntfy"
+        buildConfigField 'String', 'SSO_ORIGIN', '""'
+        buildConfigField 'boolean', 'AUTO_TOPICS', autoTopics.toString()
+        manifestPlaceholders["ntfyBackup"] = "true"
         minSdkVersion 26
         targetSdkVersion 37
 
@@ -80,6 +90,11 @@ android {
             buildConfigField 'boolean', 'PAYMENT_LINKS_AVAILABLE', 'false' // Google Play Payments Policy, see #1463
         }
         fdroid {
+            if (ssoOrigin) {
+                applicationId "net.mzoookle.ntfy"
+                manifestPlaceholders["ntfyBackup"] = "false"
+                buildConfigField 'String', 'SSO_ORIGIN', groovy.json.JsonOutput.toJson(ssoOrigin)
+            }
             buildConfigField 'boolean', 'FIREBASE_AVAILABLE', 'false'
             buildConfigField 'boolean', 'RATE_APP_AVAILABLE', 'false'
             buildConfigField 'boolean', 'PAYMENT_LINKS_AVAILABLE', 'true'
@@ -109,6 +124,8 @@ android.applicationVariants.all { variant ->
 }
 
 dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    implementation 'androidx.browser:browser:1.8.0'
     // AndroidX, The Basics
     implementation "androidx.appcompat:appcompat:1.8.0"
     implementation "androidx.core:core-ktx:1.19.1"

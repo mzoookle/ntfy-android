@@ -4,6 +4,7 @@ google-services.json
 # Signing keystore
 .keystores/
 .signing/
+release-attestation.jks
 
 # Playground
 playground/
